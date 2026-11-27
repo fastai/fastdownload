@@ -28,6 +28,7 @@ version = {attr = "fastdownload.__version__"}
 include = ["fastdownload"]
 
 [tool.nbdev]
+to_meta = ["export"]
 nbs_path = '.'
 branch = 'main'
 recursive = false
