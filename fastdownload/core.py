@@ -4,14 +4,14 @@
 __all__ = ['download_url', 'path_stats', 'checks_module', 'read_checks', 'check', 'update_checks', 'download_and_check',
            'FastDownload']
 
-# %% ../00_core.ipynb #9e4b351a
+# %% #9e4b351a
 from fastprogress.fastprogress import progress_bar
 from fastcore.all import *
 import hashlib, fcntl
 from contextlib import contextmanager
 from pprint import pformat
 
-# %% ../00_core.ipynb #171df7b7
+# %% #171df7b7
 def download_url(url, dest=None, timeout=None, show_progress=True):
     "Download `url` to `dest` and show progress"
     pbar = progress_bar([])
@@ -23,40 +23,40 @@ def download_url(url, dest=None, timeout=None, show_progress=True):
     urlsave(url, tmp, reporthook=progress if show_progress else None, timeout=timeout)
     return tmp.replace(dest)
 
-# %% ../00_core.ipynb #cc6c19e5
+# %% #cc6c19e5
 def path_stats(fpath):
     "Size of `fpath` and md5 of its first megabyte"
     size = os.path.getsize(fpath)
     with open(fpath, "rb") as f: hashed = hashlib.md5(f.read(2**20)).hexdigest()
     return size,hashed
 
-# %% ../00_core.ipynb #137fe163
+# %% #137fe163
 def checks_module(module):
     "Location of `download_checks.py`"
     if not module: return {}
     return Path(module.__file__).parent/'download_checks.py'
 
-# %% ../00_core.ipynb #630f3851
+# %% #630f3851
 def read_checks(fmod):
     "Evaluated contents of `download_checks.py`"
     if fmod == {} or not fmod.exists(): return {}
     txt = fmod.read_text()
     return eval(txt) if txt else {}
 
-# %% ../00_core.ipynb #d2ef9486
+# %% #d2ef9486
 def check(fmod, url, fpath):
     "Check whether size and hash of `fpath` matches stored data for `url` or data is missing"
     checks = read_checks(fmod).get(url)
     return not checks or path_stats(fpath)==checks
 
-# %% ../00_core.ipynb #7da6bb9e
+# %% #7da6bb9e
 def update_checks(fpath, url, fmod):
     "Store the hash and size of `fpath` for `url` in `download_checks.py`"
     checks = read_checks(fmod)
     checks[url] = path_stats(fpath)
     fmod.write_text(pformat(checks))
 
-# %% ../00_core.ipynb #ed925e7d
+# %% #ed925e7d
 def download_and_check(url, fpath, fmod, force):
     "Download `url` to `fpath`, unless exists and `check` fails and not `force`"
     if not force and fpath.exists():
@@ -66,7 +66,7 @@ def download_and_check(url, fpath, fmod, force):
     if not check(fmod, url, fpath): raise Exception("Downloaded file is corrupt or not latest version")
     return res
 
-# %% ../00_core.ipynb #cebf371d
+# %% #cebf371d
 @contextmanager
 def _locked(path):
     "Hold an exclusive lock on `path` for the block; closing the file releases it"
@@ -75,7 +75,7 @@ def _locked(path):
         fcntl.flock(f, fcntl.LOCK_EX)
         yield
 
-# %% ../00_core.ipynb #332fce58
+# %% #332fce58
 class FastDownload:
     def __init__(self, cfg=None, base='~/.fastdownload', archive=None, data=None, module=None):
         base = Path(base).expanduser().absolute()

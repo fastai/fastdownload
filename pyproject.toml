@@ -18,18 +18,25 @@ dependencies = ['fastprogress', 'fastcore>=1.3.26']
 Repository = "https://github.com/fastai/fastdownload"
 Documentation = "https://fastdownload.fast.ai/"
 
-[project.entry-points.nbdev]
-fastdownload = "fastdownload._modidx:d"
 
+[project.entry-points.fastship]
+fastdownload = "fastdownload._modidx:d"
 [tool.setuptools.dynamic]
 version = {attr = "fastdownload.__version__"}
 
 [tool.setuptools.packages.find]
 include = ["fastdownload"]
 
-[tool.nbdev]
-to_meta = ["export"]
-nbs_path = '.'
+[tool.fastship]
+to-meta = ["export"]
+ship-path = '.'
 branch = 'main'
 recursive = false
-title = 'fastdownload'
+title = "fastdownload"
+math = "dollars"
+site-url = "https://fastdownload.fast.ai"
+description = "A general purpose data downloading library."
+open-graph = true
+twitter-card = true
+toc = true
+exclude = ["fastdownload", "README.md", "CHANGELOG.md", "CHANGELOG.bak", "CONTRIBUTING.md", "LICENSE", "pyproject.toml", "dist", "tmp", "*.egg-info"]
