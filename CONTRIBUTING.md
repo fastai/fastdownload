@@ -2,10 +2,7 @@
 
 ## How to get started
 
-Before anything else, please install the git hooks that run automatic scripts during each commit and merge to strip the notebooks of superfluous metadata (and avoid merge conflicts). After cloning the repository, run the following command inside it:
-```
-nbdev_install_git_hooks
-```
+Before submitting notebook changes, run `ship-clean` (or configure the [fastship git diff and merge drivers](https://ship.fast.ai/tutorials/git_friendly_jupyter.html)) to strip superfluous notebook metadata and avoid merge conflicts.
 
 ## Did you find a bug?
 
@@ -29,5 +26,5 @@ nbdev_install_git_hooks
 
 ## Do you want to contribute to the documentation?
 
-* Docs are automatically created from the notebooks in the nbs folder.
+* Docs are automatically created from the notebooks in the repository root.
 
