@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.0.10
+
+### Bug Fixes
+
+- Refuse deletion when the archive directory is missing ([#36](https://github.com/fastai/fastdownload/pull/36)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.0.9
 
 ### New Features
