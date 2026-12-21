@@ -8,7 +8,6 @@ __all__ = ['download_url', 'path_stats', 'checks_module', 'read_checks', 'check'
 from fastprogress.fastprogress import progress_bar
 from fastcore.all import *
 import hashlib, fcntl
-from contextlib import contextmanager
 from pprint import pformat
 
 # %% #171df7b7
@@ -58,10 +57,10 @@ def update_checks(fpath, url, fmod):
 
 # %% #ed925e7d
 def download_and_check(url, fpath, fmod, force):
-    "Download `url` to `fpath`, unless exists and `check` fails and not `force`"
+    "Download `url` to `fpath` if missing, out of date or forced, and check the result."
     if not force and fpath.exists():
         if check(fmod, url, fpath): return fpath
-        else: print("Downloading a new version of this dataset...")
+        print("Downloading a new version of this dataset...")
     res = download_url(url, fpath)
     if not check(fmod, url, fpath): raise Exception("Downloaded file is corrupt or not latest version")
     return res
@@ -69,7 +68,6 @@ def download_and_check(url, fpath, fmod, force):
 # %% #332fce58
 class FastDownload:
     def __init__(self, cfg=None, base='~/.fastdownload', archive=None, data=None, module=None):
-        base = Path(base).expanduser().absolute()
         default = {'data':(data or 'data'), 'archive':(archive or 'archive')}
         self.cfg = Config(base, 'config.ini', create=default) if cfg is None else cfg
         self.module = checks_module(module)
@@ -79,6 +77,11 @@ class FastDownload:
     def arch_path(self):
         "Path to archives"
         return self.cfg.path('archive')
+
+    def _download_path(self, url):
+        folder = self.arch_path()
+        folder.mkdir(exist_ok=True, parents=True)
+        return urldest(url, folder)
 
     def data_path(self, extract_key='data', arch=None):
         "Path to extracted data"
@@ -92,9 +95,8 @@ class FastDownload:
 # %% #fcc9d707
 @patch
 def download(self:FastDownload, url, force=False):
-    "Download `url` to archive path, unless exists and `self.check` fails and not `force`"
-    self.arch_path().mkdir(exist_ok=True, parents=True)
-    return download_and_check(url, urldest(url, self.arch_path()), self.module, force)
+    "Download `url` to the archive directory. Reuse a valid local copy unless `force`."
+    return download_and_check(url, self._download_path(url), self.module, force)
 
 # %% #4b37c9b6
 @patch
@@ -120,22 +122,13 @@ def rm(self:FastDownload, url, rm_arch=True, rm_data=True, extract_key='data'):
     if rm_arch: arch.delete()
     if rm_data: self.data_path(extract_key, arch).delete()
 
-# %% #cebf371d
-@contextmanager
-def _locked(path):
-    "Hold an exclusive lock on `path` for the block; closing the file releases it"
-    path.parent.mkdir(exist_ok=True, parents=True)
-    with open(path, 'w') as f:
-        fcntl.flock(f, fcntl.LOCK_EX)
-        yield
-
 # %% #c0b4a6f4
 @patch
 def get(self:FastDownload, url, extract_key='data', force=False):
     "Download and extract `url`, overwriting existing if `force`"
-    self.arch_path().mkdir(exist_ok=True, parents=True)
-    arch = urldest(url, self.arch_path())
-    with _locked(arch.with_name(arch.name+'.lock')):
+    arch = self._download_path(url)
+    with open(arch.with_name(arch.name+'.lock'), 'w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
         if not force:
             data = self.data_path(extract_key, arch)
             if data.exists(): return data

@@ -15,13 +15,14 @@ d = { 'settings': { 'branch': 'main',
                                    'fastdownload.core.FastDownload': ('core.html#fastdownload', 'fastdownload/core.py'),
                                    'fastdownload.core.FastDownload.__init__': ('core.html#fastdownload.__init__', 'fastdownload/core.py'),
                                    'fastdownload.core.FastDownload.arch_path': ('core.html#fastdownload.arch_path', 'fastdownload/core.py'),
+                                   'fastdownload.core.FastDownload._download_path': ( 'core.html#fastdownload._download_path',
+                                                                                      'fastdownload/core.py'),
                                    'fastdownload.core.FastDownload.data_path': ('core.html#fastdownload.data_path', 'fastdownload/core.py'),
                                    'fastdownload.core.FastDownload.check': ('core.html#fastdownload.check', 'fastdownload/core.py'),
                                    'fastdownload.core.FastDownload.download': ('core.html#fastdownload.download', 'fastdownload/core.py'),
                                    'fastdownload.core.FastDownload.update': ('core.html#fastdownload.update', 'fastdownload/core.py'),
                                    'fastdownload.core.FastDownload.extract': ('core.html#fastdownload.extract', 'fastdownload/core.py'),
                                    'fastdownload.core.FastDownload.rm': ('core.html#fastdownload.rm', 'fastdownload/core.py'),
-                                   'fastdownload.core._locked': ('core.html#_locked', 'fastdownload/core.py'),
                                    'fastdownload.core.FastDownload.get': ('core.html#fastdownload.get', 'fastdownload/core.py')}}}
 
 docs = {'Docs': ['fastdownload.core']}
