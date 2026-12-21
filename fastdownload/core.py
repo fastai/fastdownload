@@ -117,15 +117,17 @@ def extract(self:FastDownload, url, extract_key='data', force=False):
 # %% #6dff677d
 @patch
 def rm(self:FastDownload, url, rm_arch=True, rm_data=True, extract_key='data'):
-    "Delete downloaded archive and extracted data for `url`"
-    arch = urldest(url, self.arch_path())
+    "Delete the archive and extracted data for `url`. The archive directory must exist."
+    folder = self.arch_path()
+    arch = urldest(url, folder)
+    if arch == folder: raise NotADirectoryError(folder)
     if rm_arch: arch.delete()
     if rm_data: self.data_path(extract_key, arch).delete()
 
 # %% #c0b4a6f4
 @patch
 def get(self:FastDownload, url, extract_key='data', force=False):
-    "Download and extract `url`, overwriting existing if `force`"
+    "Return the path to the extracted data for `url`. Pass `force=True` to download again and replace the extracted data."
     arch = self._download_path(url)
     with open(arch.with_name(arch.name+'.lock'), 'w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
