@@ -86,7 +86,7 @@ class FastDownload:
     def data_path(self, extract_key='data', arch=None):
         "Path to extracted data"
         path = self.cfg.path(extract_key)
-        return path if arch is None else path/remove_suffix(arch.stem, '.tar')
+        return path if arch is None else path/archive_stem(arch)
 
     def check(self, url, fpath):
         "Check whether size and hash of `fpath` matches stored data for `url` or data is missing"
@@ -110,9 +110,7 @@ def extract(self:FastDownload, url, extract_key='data', force=False):
     "Extract archive already downloaded from `url`, overwriting existing if `force`"
     arch = urldest(url, self.arch_path())
     if not arch.exists(): raise Exception(f'{arch} does not exist')
-    dest = self.data_path(extract_key)
-    dest.mkdir(exist_ok=True, parents=True)
-    return untar_dir(arch, dest, rename=True, overwrite=force)
+    return untar_dir(arch, self.data_path(extract_key), rename=True, overwrite=force)
 
 # %% #6dff677d
 @patch
@@ -121,8 +119,9 @@ def rm(self:FastDownload, url, rm_arch=True, rm_data=True, extract_key='data'):
     folder = self.arch_path()
     arch = urldest(url, folder)
     if arch == folder: raise NotADirectoryError(folder)
-    if rm_arch: arch.delete()
-    if rm_data: self.data_path(extract_key, arch).delete()
+    if rm_data: data = self.data_path(extract_key, arch)
+    if rm_arch: arch.unlink(missing_ok=True)
+    if rm_data: data.delete()
 
 # %% #c0b4a6f4
 @patch
