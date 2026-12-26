@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.0.11
+
+### Bug Fixes
+
+- Prevent invalid archive names from targeting the data directory ([#37](https://github.com/fastai/fastdownload/pull/37)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.0.10
 
 ### Bug Fixes
