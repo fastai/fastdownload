@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.0.12
+
+### New Features
+
+- Find an archive's cache path before downloading it ([#38](https://github.com/fastai/fastdownload/pull/38)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.0.11
 
 ### Bug Fixes
