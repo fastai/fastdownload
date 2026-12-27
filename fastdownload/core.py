@@ -74,14 +74,10 @@ class FastDownload:
         if data is not None: self.cfg['data'] = data
         if archive is not None: self.cfg['archive'] = archive
 
-    def arch_path(self):
-        "Path to archives"
-        return self.cfg.path('archive')
-
-    def _download_path(self, url):
-        folder = self.arch_path()
-        folder.mkdir(exist_ok=True, parents=True)
-        return urldest(url, folder)
+    def arch_path(self, url=None):
+        "Archive directory, or the path for `url` even before the directory exists."
+        folder = self.cfg.path('archive')
+        return folder if url is None else folder/urlname(url)
 
     def data_path(self, extract_key='data', arch=None):
         "Path to extracted data"
@@ -96,29 +92,31 @@ class FastDownload:
 @patch
 def download(self:FastDownload, url, force=False):
     "Download `url` to the archive directory. Reuse a valid local copy unless `force`."
-    return download_and_check(url, self._download_path(url), self.module, force)
+    return download_and_check(url, self.arch_path(url), self.module, force)
 
 # %% #4b37c9b6
 @patch
 def update(self:FastDownload, url):
     "Store the hash and size in `download_checks.py`"
-    update_checks(urldest(url, self.arch_path()), url, self.module)
+    update_checks(self.arch_path(url), url, self.module)
 
 # %% #0ca69478
+def _extract(arch, dest, force):
+    if not arch.exists(): raise Exception(f'{arch} does not exist')
+    return untar_dir(arch, dest, rename=True, overwrite=force)
+
 @patch
 def extract(self:FastDownload, url, extract_key='data', force=False):
     "Extract archive already downloaded from `url`, overwriting existing if `force`"
-    arch = urldest(url, self.arch_path())
-    if not arch.exists(): raise Exception(f'{arch} does not exist')
-    return untar_dir(arch, self.data_path(extract_key), rename=True, overwrite=force)
+    return _extract(self.arch_path(url), self.data_path(extract_key), force)
 
 # %% #6dff677d
 @patch
 def rm(self:FastDownload, url, rm_arch=True, rm_data=True, extract_key='data'):
     "Delete the archive and extracted data for `url`. The archive directory must exist."
     folder = self.arch_path()
-    arch = urldest(url, folder)
-    if arch == folder: raise NotADirectoryError(folder)
+    arch = self.arch_path(url)
+    if not folder.is_dir() or arch == folder: raise NotADirectoryError(folder)
     if rm_data: data = self.data_path(extract_key, arch)
     if rm_arch: arch.unlink(missing_ok=True)
     if rm_data: data.delete()
@@ -127,11 +125,11 @@ def rm(self:FastDownload, url, rm_arch=True, rm_data=True, extract_key='data'):
 @patch
 def get(self:FastDownload, url, extract_key='data', force=False):
     "Return the path to the extracted data for `url`. Pass `force=True` to download again and replace the extracted data."
-    arch = self._download_path(url)
+    arch = self.arch_path(url)
+    arch.parent.mkdir(exist_ok=True, parents=True)
     with open(arch.with_name(arch.name+'.lock'), 'w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        if not force:
-            data = self.data_path(extract_key, arch)
-            if data.exists(): return data
-        self.download(url, force=force)
-        return self.extract(url, extract_key=extract_key, force=force)
+        data = self.data_path(extract_key, arch)
+        if not force and data.exists(): return data
+        download_and_check(url, arch, self.module, force)
+        return _extract(arch, data.parent, force)
